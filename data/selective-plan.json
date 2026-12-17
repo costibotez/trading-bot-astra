@@ -1,0 +1,26 @@
+{
+  "session": "2026-12-16T10:50:36.249129Z",
+  "created_at": "2026-12-16T14:36:00.765628Z",
+  "first_slot": 226,
+  "interval": 30,
+  "lookback": 15,
+  "minimum_gain_pct": 0.25,
+  "minimum_hour_pct": 1,
+  "maximum_hour_pct": 8,
+  "minimum_liquidity": 1000000,
+  "minimum_volume": 10000,
+  "maximum_age": 60,
+  "maximum_spread_pct": 1,
+  "minimum_score": 70,
+  "ranking": "highest trailing 15-minute gain, mint order breaks ties",
+  "revision": {
+    "first_slot": 256,
+    "hold_minutes": 90,
+    "cooldown_minutes": 30,
+    "volume_window_minutes": 60,
+    "minimum_volume_samples": 45,
+    "stop_pct": 1.5,
+    "trail_activation_pct": 2,
+    "trail_distance_pct": 1
+  }
+}

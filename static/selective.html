@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Astra · Selective simulation</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/selective.js"></script>
+  <style>
+    .card { overflow:hidden }
+    .review .row { margin-top:13px; color:var(--secondary); font-size:13px }
+    .review .row b { color:var(--ink); font-weight:600 }
+    #result { color:var(--blue); text-decoration:none; display:inline-block; font-size:13px; margin-top:18px }
+    #result:hover { text-decoration:underline }
+    .toolbar small { margin-top:4px }
+    .compact td,.compact th { height:41px; text-align:right }
+    .compact :is(td,th):first-child { text-align:left }
+    .compact td:last-child { color:var(--ink) }
+    #records td { padding-block:9px }
+    #records .explanation { min-width:200px; max-width:290px }
+    #records td:last-child { color:var(--ink) }
+    #records td:not(.explanation) { font-variant-numeric:tabular-nums }
+    #empty { border-top:1px solid var(--line); text-align:center; padding:28px 15px; font-size:13px }
+    #details b { text-align:right; min-width:0; overflow-wrap:anywhere }
+    #details .row span { flex:0 1 auto }
+    #filters select { padding-inline:12px 32px }
+    #filters .icon { left:auto; right:9px }
+    .coin.bonk { background:#d26a28 }
+    .coin.wif { background:#4972d8 }
+    .coin.popcat { background:#9957c3 }
+    @media (max-width:600px), (min-width:801px) and (max-width:990px) {
+      .compact { display:flex; font-size:12px }
+      .compact tbody { display:flex; flex:1 }
+      .compact tr { display:flex; flex-direction:column; flex:1 }
+      .compact :is(th,td) { padding-inline:9px; display:flex; align-items:center; height:32px }
+      .compact td { justify-content:flex-end }
+      .compact tr > :first-child { background:var(--soft); font-weight:600 }
+    }
+    @media (max-width:540px) {
+      .intro .controls a { flex:1; justify-content:center; font-size:12px; padding-inline:6px }
+      #filters .select { flex:1 }
+      .metric-head .suffix { display:none }
+      #ledgerTable :is(th,td):first-child { position:sticky; left:0; background:var(--surface); border-right:1px solid var(--line) }
+    }
+    @media (max-width:355px) {
+      #downloads .icon { display:none }
+      .compact :is(th,td) { padding-inline:6px }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand"><img src="/mark.svg" alt="" width="31" height="31">Astra</div>
+    <span class="desk">Research Desk</span>
+    <div class="spacer"></div>
+    <nav aria-label="Simulations">
+      <a href="/trend">Crypto</a><a href="/selective" aria-current="page">Selective</a><a href="/stocks">Stocks</a><a href="/gold">Gold</a><a href="/">Replay</a><a href="/live">Archive</a><a href="/report">Report</a>
+    </nav>
+    <button class="plain" id="help" aria-label="Methodology"><i data-icon="book"></i><span>Methodology</span></button>
+    <button class="plain" id="theme" aria-label="Toggle dark mode"><i data-icon="moon"></i></button>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Selective paper trading</h1>
+        <div class="subtitle" id="range" role="status">Waiting for the first observation…</div>
+      </div>
+      <div class="controls" id="downloads" hidden>
+        <a class="secondary" href="/selective-run-conservative.csv" download><i data-icon="download"></i>Conservative CSV</a>
+        <a class="primary" href="/selective-run-baseline.csv" download><i data-icon="download"></i>Baseline CSV</a>
+      </div>
+    </div>
+    <div id="dashboard" hidden>
+      <section id="metrics" aria-label="Simulated results"></section>
+      <div class="panels">
+        <section class="card">
+          <div class="toolbar">
+            <h2>Cost comparison</h2>
+            <small>Both simulations start with $100. Cash stays at $100.</small>
+          </div>
+          <div class="tablewrap">
+            <table class="compact">
+              <thead><tr><th>Scenario</th><th>Before costs</th><th>Fees</th><th>Price impact</th><th>Net P&amp;L</th><th>Drawdown</th></tr></thead>
+              <tbody id="scenarios"></tbody>
+            </table>
+          </div>
+          <div class="toolbar"><small id="outcomes"></small></div>
+        </section>
+        <section class="card review">
+          <h2>Market checks</h2>
+          <div id="monitor"></div>
+          <a id="result" href="/live">Previous selective result · $99.70 ↗</a>
+        </section>
+      </div>
+      <section class="card ledger">
+        <div class="toolbar row">
+          <div>
+            <h2>Decision timeline <span id="count"></span></h2>
+            <small>Mock scores from Astra and Grok · Times in UTC</small>
+          </div>
+          <div class="controls" id="filters">
+            <label class="select"><select id="token" aria-label="Token">
+              <option value="">All tokens</option><option>BONK</option><option>WIF</option><option>POPCAT</option>
+            </select><i data-icon="down"></i></label>
+            <label class="select"><select id="filter" aria-label="Decisions">
+              <option value="">All decisions</option><option>Selected</option><option>Skipped</option><option>Rejected</option>
+            </select><i data-icon="down"></i></label>
+          </div>
+        </div>
+        <p id="empty" class="muted" hidden></p>
+        <div class="tablewrap" id="ledgerTable">
+          <table>
+            <thead><tr><th>Token</th><th>Review</th><th>15 min</th><th>1 hour</th><th>Decision</th><th>Reason</th><th>Baseline P&amp;L</th><th>Conservative P&amp;L</th></tr></thead>
+            <tbody id="records"></tbody>
+          </table>
+        </div>
+        <div class="row pagination">
+          <span id="showing"></span>
+          <div class="controls"><button id="prev" aria-label="Previous page"><i data-icon="left"></i></button>
+            <span id="page"></span><button id="next" aria-label="Next page"><i data-icon="right"></i></button></div>
+        </div>
+      </section>
+    </div>
+    <footer>Paper simulation using public Solana quotes from Jupiter and DEX Screener. All positions and balances are virtual.</footer>
+  </main>
+  <dialog id="modal" aria-labelledby="dialogTitle">
+    <div class="row dialogtop"><h2 id="dialogTitle"></h2><button class="plain" aria-label="Close" id="close"><i data-icon="close"></i></button></div>
+    <div id="details"></div>
+  </dialog>
+</body>
+</html>

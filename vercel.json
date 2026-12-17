@@ -1,0 +1,28 @@
+{
+  "$schema":"https://openapi.vercel.sh/vercel.json",
+  "outputDirectory":"static",
+  "framework":null,
+  "regions":["iad1"],
+  "daemons":{
+    "collector":{
+      "root":"worker",
+      "entrypoint":"Dockerfile",
+      "instances":{"iad1":1},
+      "resources":{"requests":{"memory":"1Gi"}},
+      "terminationGracePeriodSeconds":45
+    }
+  },
+  "rewrites":[
+    {"source":"/(live|trend|stocks|gold)","destination":"/index.html"},
+    {"source":"/selective","destination":"/selective.html"},
+    {"source":"/report","destination":"/report.html"},
+    {"source":"/:asset([a-z0-9-]+\\.json)","destination":"/api/view?asset=:asset"},
+    {"source":"/:asset([a-z0-9-]+\\.csv)","destination":"/api/view?asset=:asset"}
+  ],
+  "headers":[
+    {"source":"/(.*)","headers":[
+      {"key":"X-Robots-Tag","value":"noindex, nofollow"},
+      {"key":"X-Content-Type-Options","value":"nosniff"}
+    ]}
+  ]
+}

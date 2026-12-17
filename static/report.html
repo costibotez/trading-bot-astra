@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Astra · Performance report</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/report.js"></script>
+  <style>
+    .intro { flex-wrap:wrap }
+    #range { line-height:1.6 }
+    #metrics a { text-decoration:none; color:inherit }
+    #metrics a:hover { border-color:var(--blue) }
+    #metrics small { margin-top:10px }
+    #metrics .coverage { border-top:1px solid var(--line); padding-top:9px }
+    .metric-head { flex-wrap:wrap; justify-content:space-between }
+    .metric-head b { color:var(--ink) }
+    .metric-head span { font-size:12px }
+    #studies { display:grid; grid-template-columns:1fr 1fr; gap:18px }
+    .study { display:flex; flex-direction:column; overflow:hidden; scroll-margin:12px }
+    .study p { color:var(--secondary); font-size:13px; margin-top:7px }
+    .study a { color:var(--blue); text-decoration:none }
+    .study a:hover { text-decoration:underline }
+    .study .row { flex-wrap:wrap; gap:7px 16px }
+    .study .toolbar small { margin-top:6px }
+    .study table :is(th,td) { height:33px; text-align:right; padding-block:5px }
+    .study table :is(th,td):first-child { text-align:left }
+    .study td:last-child { color:inherit }
+    .study tbody th { font-size:13px; color:var(--secondary); background:transparent }
+    .study .links { border-top:1px solid var(--line); margin-top:auto; font-size:13px; font-weight:550 }
+    .study .notes { padding-top:12px }
+    .study .notes small { line-height:1.6 }
+    :is(#challenger,#trials) { margin-bottom:20px }
+    :is(#challenger,#trials) td,:is(#challenger,#trials) th { height:44px; text-align:right }
+    :is(#challenger,#trials) :is(td,th):first-child { text-align:left }
+    :is(#challenger,#trials) tbody tr:first-child { background:var(--tint) }
+    :is(#challenger,#trials) tbody th { color:var(--ink); font-weight:600; white-space:nowrap }
+    #trials { overflow:hidden }
+    #trials summary { cursor:pointer; gap:10px; padding:15px 23px; border-top:1px solid var(--line) }
+    #trials summary:hover { background:var(--soft) }
+    #trials summary::after { content:"+"; font-size:18px; color:var(--blue) }
+    #trials details[open] summary::after { content:"−" }
+    #trials summary span:first-child { flex:1; min-width:205px }
+    #trials summary b { font-weight:600 }
+    #trials summary small { margin-top:3px }
+    #trials .outcome { min-width:160px; text-align:right }
+    #trials .toolbar p { margin-top:0; line-height:1.6 }
+    #trials .notes { padding-top:0 }
+    #notice,#challengeNotice,#trialsNotice { color:var(--amber); margin-bottom:14px }
+    @media (max-width:1079px) {
+      .desk { display:none }
+      .metric-head { gap:3px 10px }
+      #studies { gap:12px }
+    }
+    @media (max-width:960px) {
+      .study :is(th,td) { padding-inline:9px }
+      #studies .toolbar { padding:15px }
+    }
+    @media (max-width:800px) {
+      #studies { grid-template-columns:minmax(0,1fr) }
+      #studies .toolbar { padding:16px }
+      .study :is(th,td) { padding-inline:16px }
+      .intro .controls { width:auto }
+      :is(#challenger,#trials) table { display:flex; white-space:normal }
+      :is(#challenger,#trials) tbody { display:flex; flex:1 }
+      :is(#challenger,#trials) tr { display:flex; flex-direction:column; flex:1 }
+      :is(#challenger,#trials) :is(th,td) { height:34px; display:flex; align-items:center; padding-inline:9px }
+      :is(#challenger,#trials) tbody :is(th,td) { justify-content:flex-end }
+      :is(#challenger,#trials) :is(th,td):first-child { height:48px; white-space:normal }
+      :is(#challenger,#trials) tbody th { text-align:right }
+      :is(#challenger,#trials) .toolbar { padding:16px }
+    }
+    @media (max-width:480px) {
+      #trials summary { padding:14px 16px }
+      #trials summary span:first-child { flex-basis:100% }
+      #trials .outcome { min-width:0; text-align:left }
+      nav { display:flex; flex-wrap:wrap }
+      nav a { flex:1 0 25% }
+      .study :is(th,td) { padding-inline:10px; font-size:12px }
+      .study tbody th { font-size:12px; white-space:normal }
+      .study .row b { font-size:12px }
+      .metric-head { flex-direction:column; align-items:flex-start }
+      .metric-head span, #metrics small { font-size:11px }
+      .metric .value { font-size:22px }
+      .intro { flex-direction:row; align-items:center }
+    }
+    @media(max-width:355px) {
+      .study :is(th,td) { padding-inline:5px }
+      .study thead th { white-space:normal }
+      :is(#challenger,#trials) :is(th,td) { padding-inline:4px; font-size:11px }
+    }
+    @media print {
+      header, .intro .controls, .links { display:none }
+      .study { break-inside:avoid }
+      #studies { grid-template-columns:1fr 1fr }
+      .wrap { width:100% }
+      #metrics { grid-template-columns:repeat(4,1fr) }
+      .study :is(th,td) { padding-inline:4px; font-size:11px }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand"><img src="/mark.svg" alt="" width="31" height="31">Astra</div>
+    <span class="desk">Research Desk</span>
+    <div class="spacer"></div>
+    <nav aria-label="Simulations">
+      <a href="/trend">Crypto</a><a href="/selective">Selective</a><a href="/stocks">Stocks</a><a href="/gold">Gold</a><a href="/">Replay</a><a href="/live">Archive</a><a href="/report" aria-current="page">Report</a>
+    </nav>
+    <button class="plain" id="theme" aria-label="Toggle dark mode" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 14a9 9 0 0 1-11-11 9.2 9.2 0 1 0 11 11Z"/></svg>
+    </button>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Performance report</h1>
+        <div class="subtitle" id="range" role="status">Reading paper portfolios…</div>
+      </div>
+      <div class="controls" id="actions" hidden>
+        <a class="secondary" href="/report.json" download>Report JSON</a>
+        <button class="primary" id="print">Print report</button>
+      </div>
+    </div>
+    <p id="notice" role="alert" hidden></p>
+    <section id="metrics" aria-label="Net returns"></section>
+    <p id="challengeNotice" role="alert" hidden></p>
+    <section id="challenger" class="card study" aria-label="Additional crypto comparison" hidden></section>
+    <p id="trialsNotice" role="alert" hidden></p>
+    <section id="trials" class="card study" aria-labelledby="trialsTitle" hidden></section>
+    <div id="studies"></div>
+    <footer>Paper trading only · All times in Bangkok (UTC+7) · Each portfolio starts with $100 and cash stays at $100.<br>
+      Compare each strategy within its own window. The studies cover different dates, trading hours and costs. Rounded contributions may differ by a cent.</footer>
+  </main>
+</body>
+</html>

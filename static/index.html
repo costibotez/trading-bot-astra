@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Astra · Overnight simulation</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/desk.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand"><img src="/mark.svg" alt="" width="31" height="31">Astra</div>
+    <span class="desk">Research Desk</span>
+    <div class="spacer"></div>
+    <nav aria-label="Simulations">
+      <a href="/trend">Crypto</a>
+      <a href="/selective">Selective</a>
+      <a href="/stocks">Stocks</a>
+      <a href="/gold">Gold</a>
+      <a href="/">Replay</a>
+      <a href="/live">Archive</a><a href="/report">Report</a>
+    </nav>
+    <button class="plain" id="help" aria-label="Methodology"><i data-icon="book"></i><span>Methodology</span></button>
+    <button class="plain" id="theme" aria-label="Toggle dark mode" title="Toggle dark mode"><i data-icon="moon"></i></button>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Overnight simulation</h1>
+        <p id="goldNote" hidden>SPDR Gold Shares (GLD) is the gold proxy. Prices are in USD per ETF share.</p>
+        <div class="subtitle" id="range">Loading offline replay…</div>
+      </div>
+      <div class="controls" id="replayControls">
+        <label class="select"><i data-icon="sliders"></i><select id="scenario" aria-label="Cost scenario">
+          <option value="baseline">Baseline costs</option><option value="conservative">Conservative costs</option>
+        </select><i data-icon="down"></i></label>
+        <a class="primary" id="export" download><i data-icon="download"></i>Export ledger</a>
+      </div>
+      <div id="trendControls" hidden>
+        <a class="secondary" id="equityCsv" href="/trend-equity.csv" download><i data-icon="download"></i>Equity CSV</a>
+        <a class="primary" id="ledgerCsv" href="/trend-ledger.csv" download><i data-icon="download"></i>Ledger CSV</a>
+      </div>
+    </div>
+    <section id="stockPreview" hidden>
+      <div class="panels">
+        <article class="card opening">
+          <div class="row">
+            <h2>First market session</h2>
+            <span class="badge"><i data-icon="calendar"></i>New York</span>
+          </div>
+          <p id="openingTime" class="value"></p>
+          <p id="firstObservation"></p>
+          <ol id="tradingDays" aria-label="Trading sessions"></ol>
+        </article>
+        <article class="card review">
+          <h2>Starting portfolios</h2>
+          <dl id="startingCash">
+            <div class="row"><dt>Trend strategy</dt><dd id="trendStart"></dd></div>
+            <div class="row"><dt>Buy &amp; hold</dt><dd id="holdStart"></dd></div>
+          </dl>
+          <p id="allocation">Each portfolio splits its virtual funds equally across three stocks using fractional shares.</p>
+        </article>
+      </div>
+      <div class="row watchlist">
+        <h2>Watchlist</h2>
+        <small>Previous close · USD</small>
+      </div>
+      <div id="stockPrices"></div>
+    </section>
+    <div id="dashboard" hidden>
+      <section id="comparison" class="card" hidden>
+        <div class="toolbar">
+          <h2>Historical benchmark</h2>
+          <small id="period"></small>
+        </div>
+        <div class="tablewrap">
+          <table aria-label="Simulated results for the shared window">
+            <thead><tr><th>Strategy</th><th>Settled balance</th><th>Net P&amp;L</th><th>Trades</th><th>Fees + impact</th><th>Drawdown</th><th>Ledger</th></tr></thead>
+            <tbody id="strategies"></tbody>
+          </table>
+        </div>
+        <div class="toolbar">
+          <small id="selection"></small>
+          <details>
+            <summary>Selection rules</summary>
+            <p id="rules"></p>
+          </details>
+        </div>
+      </section>
+      <h2 id="original" hidden>Retired strategy · Full 24 hours</h2>
+      <section id="quotes" aria-label="Final Solana quotes" hidden></section>
+      <section id="metrics" aria-label="Simulated results" aria-live="polite"></section>
+      <div class="panels">
+        <section class="card graph">
+          <div class="row">
+            <h2>Equity curve</h2>
+            <label class="switch" id="costSwitch">Compare costs<input type="checkbox" id="compare"><span></span></label>
+            <small id="trendThrough" hidden></small>
+          </div>
+          <div id="legend"></div>
+          <div id="plot" tabindex="0" role="group" aria-label="Simulated balance in USD. Use arrow keys to inspect each interval.">
+            <canvas id="chart"></canvas><div id="tip" hidden></div>
+          </div>
+        </section>
+        <section id="modelReview" class="card review" aria-label="Model review">
+          <div class="row"><h2>Model review</h2><span class="badge">Mock models</span></div>
+          <div class="models">
+            <div class="model"><div class="logo"><img src="/mark.svg" alt="" width="21" height="21"></div><div>Astra<small>Analyst</small></div></div>
+            <div class="model"><div class="logo grok"><i data-icon="grok"></i></div><div>Grok<small>Reviewer</small></div></div>
+          </div>
+          <div id="consensus"></div>
+          <div id="checks"></div>
+        </section>
+        <section id="trendAccounts" class="card review" hidden>
+          <h2>Portfolio comparison</h2>
+          <table aria-label="Simulated account comparison">
+            <thead><tr><th id="accountUnits">USD spot</th><th>Trend</th><th>Buy &amp; hold</th></tr></thead>
+            <tbody id="accountTotals"></tbody>
+          </table>
+          <small id="trendCosts"></small>
+        </section>
+      </div>
+      <section class="card" id="trendMarkets" hidden>
+        <div class="row toolbar"><h2>Market review</h2><small id="trendReview"></small></div>
+        <div class="tablewrap">
+          <table aria-label="Simulated positions and market observations">
+            <thead><tr>
+              <th>Market</th><th id="priceTitle">Bid / ask</th><th id="changeTitle">4h change</th><th>EMA 12 / 48</th>
+              <th>Position</th><th>Trend review</th><th>Trend P&amp;L</th><th>Hold P&amp;L</th>
+            </tr></thead>
+            <tbody id="assetRows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card ledger" id="ledger">
+        <div class="row toolbar">
+          <div><h2>Simulation ledger <span id="count"></span></h2><small id="costs"></small></div>
+          <div id="accountFilter" hidden>
+            <label class="select"><i data-icon="filter"></i><select id="portfolio" aria-label="Filter by portfolio">
+              <option value="all">All portfolios</option><option value="trend">Trend</option><option value="hold">Buy &amp; hold</option>
+            </select><i data-icon="down"></i></label>
+          </div>
+          <div class="controls" id="replayFilters">
+            <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="Search token" aria-label="Search token"></label>
+            <label class="select"><i data-icon="filter"></i><select id="filter" aria-label="Filter events">
+              <option value="all">All events</option><option id="pending" hidden>Pending</option><option>Filled</option><option>Partial</option><option>Rejected</option><option>Failed</option>
+              <option value="flagged">Flagged</option><option value="split">Disagreements</option><option value="win">Wins</option><option value="loss">Losses</option>
+            </select><i data-icon="down"></i></label>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table><thead><tr><th><button id="sort">Time (UTC)<i data-icon="arrow"></i></button></th>
+            <th>Token</th><th>Astra</th><th>Grok</th><th>Agreement</th><th>Status</th>
+            <th>Virtual fill</th><th>Fees</th><th>Net P&amp;L</th><th>Balance</th><th aria-label="Details"></th>
+          </tr></thead><tbody id="records"></tbody></table>
+        </div>
+        <div class="row pagination"><span id="showing"></span><div class="controls">
+          <button id="prev" aria-label="Previous page"><i data-icon="left"></i></button>
+          <span id="page"></span>
+          <button id="next" aria-label="Next page"><i data-icon="right"></i></button>
+        </div></div>
+      </section>
+    </div>
+    <footer>Educational simulation with synthetic data and mock models. All balances and fills are virtual.</footer>
+  </main>
+  <dialog id="modal" aria-labelledby="dialogTitle">
+    <div class="row dialogtop"><h2 id="dialogTitle"></h2><button class="plain" aria-label="Close" id="close"><i data-icon="close"></i></button></div>
+    <div id="details"></div>
+  </dialog>
+  <template id="method">
+    <p id="introMethod">One simulated account starts with $100. The offline dataset contains 48 synthetic snapshots at 15-minute intervals. All times are UTC. Each interval has its own hypothetical entry and exit.</p>
+    <h3>Two independent mock scores</h3>
+    <p>Astra adds points for momentum (30), hourly volume (30), liquidity (20) and holder count (20). Grok checks ownership concentration (40), holder count (30), depth (20) and turnover (10). Each event shows the actual point breakdown. These scores describe the fixture and do not predict profit.</p>
+    <p>Both scores must reach 65. Agreement counts matching decisions, including joint rejections, among scored snapshots. A flag indicates uncertainty. Records with missing inputs, price conflicts over 5%, future observations or data older than two minutes are excluded from scoring.</p>
+    <h3>Virtual fills and costs</h3>
+    <p id="fillMethod">Each eligible record requests $15, capped by available cash and 1% of liquidity. Pools below $500 and sizes below $1 fail. A partial fill uses the smaller available size. Each position closes at the fixture price 14 minutes later. The models never see this price.</p>
+    <p>Baseline fees are 0.30% per side with 0.15% adverse price impact. Conservative costs use 1% and 0.60% respectively. One stress case adds 6% fees per side. Fees and proceeds round to cents. Both scenarios use the same research and independent balances.</p>
+    <h3>Reading the results</h3>
+    <p>Net P&amp;L includes fees and price impact. Maximum drawdown measures the largest percentage decline from an earlier peak in settled equity. The chart connects interval-end balances. Each CSV contains the entire selected scenario, including rejected and failed records.</p>
+    <p id="caveat">These fictional examples cannot reproduce real liquidity, execution or available prices. Tokens can lose their entire value. This simulation is for education only.</p>
+  </template>
+</body>
+</html>
